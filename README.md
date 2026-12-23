@@ -27,7 +27,7 @@ pub fn main(init: std.process.Init) !void {
         .bytes = [_]u8{ 0x01, 0x23, 0x45, 0x67, 0x89, 0xAB },
     };
 
-    std.debug.print("EUI-48: {f}\n", .{eui48}); // 01-23-45-67-89-AB
+    std.log.info("{f}", .{eui48}); // prints 01-23-45-67-89-AB
 }
 ```
 
