@@ -41,30 +41,16 @@ pub fn build(b: *std.Build) void {
     });
     b.installArtifact(exe);
 
+    // check step for ZLS, see https://zigtools.org/zls/guides/build-on-save/
+    const check = b.step("check", "This step is for ZLS build-on-save.");
+    check.dependOn(&exe.step);
+
     // Run step
     const run_step = b.step("run", "Run the app");
     const run_cmd = b.addRunArtifact(exe);
     run_step.dependOn(&run_cmd.step);
     run_cmd.step.dependOn(b.getInstallStep());
     run_cmd.addPassthruArgs();
-
-    // ------------------------- CHECK FOR ZLS --------------------------
-    // see https://zigtools.org/zls/guides/build-on-save/
-    const exe_check = b.addExecutable(.{
-        .name = "eui",
-        .root_module = b.createModule(.{
-            .root_source_file = b.path("src/main.zig"),
-            .target = target,
-            .optimize = optimize,
-            .imports = &.{
-                .{ .name = "eui", .module = lib_mod },
-            },
-        }),
-    });
-    // Note there is no `b.installArtifact(exe_check);` here.
-    // The "check" step which will be detected by ZLS and automatically enable Build-On-Save.
-    const check = b.step("check", "This step is for ZLS build-on-save.");
-    check.dependOn(&exe_check.step);
 
     // ------------------------------ TEST ------------------------------
     // Create a test step (run this with "zig build test") to run all tests in src/tests.zig
